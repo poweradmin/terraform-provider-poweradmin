@@ -169,6 +169,8 @@ To create an API key: log in as admin, navigate to API Keys, create a new key, a
 export TF_VAR_poweradmin_api_key="your-api-key-here"
 ```
 
+A key without operation limits works for every resource. If you limit the key to selected operations, give it `view`, `create`, `update` and `delete`: changing zone owners, group members, group zone assignments, DNSSEC keys or zone metadata needs `update`, and removing them also needs `delete` (Poweradmin 4.5.2 and later).
+
 ## Development
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for the full development guide and release process.

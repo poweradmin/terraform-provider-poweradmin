@@ -49,7 +49,7 @@ provider "poweradmin" {
 
 ### Optional
 
-- `api_key` (String, Sensitive) API key for authentication (X-API-Key header)
+- `api_key` (String, Sensitive) API key for authentication (X-API-Key header). A key limited to selected operations needs `view`, `create`, `update` and `delete` for the provider to manage every resource.
 - `api_version` (String) Poweradmin API version to use. Only 'v2' is supported (Poweradmin 4.1.0+). Defaults to 'v2'
 - `insecure` (Boolean) Skip TLS certificate verification. **Insecure** — disables protection against man-in-the-middle attacks and must only be used for self-signed or internal endpoints in trusted networks. Never enable in production.
 - `password` (String, Sensitive) Password for HTTP basic authentication
