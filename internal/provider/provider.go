@@ -53,7 +53,7 @@ func (p *PoweradminProvider) Schema(ctx context.Context, req provider.SchemaRequ
 				Required:            true,
 			},
 			"api_key": schema.StringAttribute{
-				MarkdownDescription: "API key for authentication (X-API-Key header)",
+				MarkdownDescription: "API key for authentication (X-API-Key header). A key limited to selected operations needs `view`, `create`, `update` and `delete` for the provider to manage every resource.",
 				Optional:            true,
 				Sensitive:           true,
 			},
