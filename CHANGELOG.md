@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0](https://github.com/poweradmin/terraform-provider-poweradmin/compare/v0.9.1...v0.10.0) (2026-12-05)
+
+
+### Features
+
+* **dnssec:** import an existing private key into poweradmin_dnssec_key ([#120](https://github.com/poweradmin/terraform-provider-poweradmin/issues/120)) ([c6b5bb3](https://github.com/poweradmin/terraform-provider-poweradmin/commit/c6b5bb371c70509250c3e3b3ec7fd903b16cbace))
+
+
+### Bug Fixes
+
+* **records:** keep quoted single-string TXT content stable after apply ([#126](https://github.com/poweradmin/terraform-provider-poweradmin/issues/126)) ([6984697](https://github.com/poweradmin/terraform-provider-poweradmin/commit/69846979f26cb8b6d7e10e4b4c54876c00516d57))
+
+
+### Documentation
+
+* note the operations a scoped API key needs ([#124](https://github.com/poweradmin/terraform-provider-poweradmin/issues/124)) ([b37e0ea](https://github.com/poweradmin/terraform-provider-poweradmin/commit/b37e0ea69d8d0f240893625fd3941466a710fa9c))
+
 ## [0.9.1](https://github.com/poweradmin/terraform-provider-poweradmin/compare/v0.9.0...v0.9.1) (2026-11-21)
 
 
