@@ -61,7 +61,8 @@ func normalizeRecordContent(configured, fromAPI, recordType string) string {
 // recordContentEqual reports whether configured content is the same value the
 // API returned. Hostname fields are compared canonically for the types and
 // fields the server converts to punycode (DnsIdnService::convertContentToPunycode);
-// other fields and other types (TXT, CAA, ...) must match up to a trailing dot.
+// other fields and other types (CAA, ...) must match up to a trailing dot, and
+// TXT also matches with the quotes the server strips from single-string content.
 func recordContentEqual(configured, fromAPI, recordType string) bool {
 	if configured == "" {
 		return false
@@ -70,6 +71,9 @@ func recordContentEqual(configured, fromAPI, recordType string) bool {
 		return true
 	}
 	t := strings.ToUpper(recordType)
+	if t == "TXT" {
+		return unquoteTXT(configured) == fromAPI
+	}
 	switch t {
 	case "CNAME", "NS", "PTR", "DNAME", "ALIAS", "MR":
 		return dnsNamesEqual(configured, fromAPI)
@@ -91,6 +95,16 @@ func recordContentEqual(configured, fromAPI, recordType string) bool {
 		}
 	}
 	return true
+}
+
+// unquoteTXT trims TXT content and strips the quotes around a single string, the
+// way API v2 stores and returns it (RecordResource::stripTxtQuotes).
+func unquoteTXT(content string) string {
+	c := strings.TrimSpace(content)
+	if len(c) > 1 && strings.HasPrefix(c, `"`) && strings.HasSuffix(c, `"`) && !strings.Contains(c, `" "`) {
+		return c[1 : len(c)-1]
+	}
+	return c
 }
 
 var unquotedEch = regexp.MustCompile(`(?i)^(ech)=([^"\s]+)$`)

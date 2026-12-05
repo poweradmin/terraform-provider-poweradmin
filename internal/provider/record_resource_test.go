@@ -246,6 +246,44 @@ resource "poweradmin_rrset" "svcb" {
 	})
 }
 
+func TestAccRecordResource_QuotedTXT(t *testing.T) {
+	const content = `"v=spf1 -all"`
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccProviderConfig() + fmt.Sprintf(`
+resource "poweradmin_zone" "test" {
+  name = "acc-quoted-txt.example"
+  type = "MASTER"
+}
+
+resource "poweradmin_record" "txt" {
+  zone_id = poweradmin_zone.test.id
+  name    = "@"
+  type    = "TXT"
+  content = %[1]q
+  ttl     = 3600
+}
+
+resource "poweradmin_rrset" "txt" {
+  zone_id = poweradmin_zone.test.id
+  name    = "rr"
+  type    = "TXT"
+  ttl     = 3600
+  records = [{ content = %[1]q }]
+}
+`, content),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("poweradmin_record.txt", "content", content),
+					resource.TestCheckResourceAttr("poweradmin_rrset.txt", "records.0.content", content),
+				),
+			},
+		},
+	})
+}
+
 func TestAccRecordResource_Comment(t *testing.T) {
 	cfg := func(comment string) string {
 		attr := ""
