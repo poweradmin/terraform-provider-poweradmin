@@ -63,10 +63,17 @@ func normalizeRecordContent(configured, fromAPI, recordType string) string {
 // preference in priority is the "<pref> <host>" content, priority 0, that
 // Poweradmin 4.6.0+ (and 4.x patch releases) returns for AFSDB, KX and NID.
 func preferenceInContentEqual(configured string, configuredPrio int64, fromAPI string, apiPrio int64, recordType string) bool {
-	switch strings.ToUpper(recordType) {
+	t := strings.ToUpper(recordType)
+	switch t {
 	case "AFSDB", "KX", "NID":
 	default:
 		return false
+	}
+	// The server fills in its default when no preference is given; NID keeps 0
+	if configuredPrio < 1 && t == "KX" {
+		configuredPrio = 10
+	} else if configuredPrio < 1 && t == "AFSDB" {
+		configuredPrio = 1
 	}
 	if apiPrio != 0 || len(strings.Fields(configured)) != 1 {
 		return false
