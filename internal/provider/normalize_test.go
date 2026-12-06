@@ -307,6 +307,7 @@ func TestPreferenceInContentEqual(t *testing.T) {
 		{"kx without priority gets the server default", "kx.example.com", "10 kx.example.com", "KX", 0, 0, true},
 		{"afsdb without priority gets the server default", "afs.example.com", "1 afs.example.com", "AFSDB", 0, 0, true},
 		{"nid keeps preference 0", "0000:0000:0000:0001", "0 0000:0000:0000:0001", "NID", 0, 0, true},
+		{"nid short groups match the padded form", "0:0:0:1", "10 0000:0000:0000:0001", "NID", 10, 0, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -314,5 +315,23 @@ func TestPreferenceInContentEqual(t *testing.T) {
 				t.Errorf("preferenceInContentEqual = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestNIDContentEqual(t *testing.T) {
+	tests := []struct {
+		configured, fromAPI string
+		want                bool
+	}{
+		{"10 0:0:0:1", "10 0000:0000:0000:0001", true},
+		{"10 0000000000000001", "10 0000:0000:0000:0001", true},
+		{"10 0:0:AB:1", "10 0000:0000:00ab:0001", true},
+		{"10 0:0:0:1", "20 0000:0000:0000:0001", false},
+		{"10 0:0:0:2", "10 0000:0000:0000:0001", false},
+	}
+	for _, tt := range tests {
+		if got := recordContentEqual(tt.configured, tt.fromAPI, "NID"); got != tt.want {
+			t.Errorf("recordContentEqual(%q, %q) = %v, want %v", tt.configured, tt.fromAPI, got, tt.want)
+		}
 	}
 }
