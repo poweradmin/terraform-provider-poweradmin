@@ -328,6 +328,8 @@ func TestNIDContentEqual(t *testing.T) {
 		{"10 0:0:AB:1", "10 0000:0000:00ab:0001", true},
 		{"10 0:0:0:1", "20 0000:0000:0000:0001", false},
 		{"10 0:0:0:2", "10 0000:0000:0000:0001", false},
+		{"10 ::0:1", "10 0000:0000:0000:0001", false},
+		{"0:0:0:1", "0000:0000:0000:0001", true},
 	}
 	for _, tt := range tests {
 		if got := recordContentEqual(tt.configured, tt.fromAPI, "NID"); got != tt.want {
