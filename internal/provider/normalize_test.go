@@ -304,6 +304,9 @@ func TestPreferenceInContentEqual(t *testing.T) {
 		{"api still splits priority", "kx.example.com", "kx.example.com", "KX", 10, 10, false},
 		{"content form not folded twice", "10 kx.example.com", "10 kx.example.com", "KX", 0, 0, false},
 		{"mx untouched", "mail.example.com", "10 mail.example.com", "MX", 10, 0, false},
+		{"kx without priority gets the server default", "kx.example.com", "10 kx.example.com", "KX", 0, 0, true},
+		{"afsdb without priority gets the server default", "afs.example.com", "1 afs.example.com", "AFSDB", 0, 0, true},
+		{"nid keeps preference 0", "0000:0000:0000:0001", "0 0000:0000:0000:0001", "NID", 0, 0, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
