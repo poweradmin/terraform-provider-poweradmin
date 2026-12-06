@@ -126,21 +126,33 @@ func recordContentEqual(configured, fromAPI, recordType string) bool {
 // the server's form (NIDRecordValidator): four colon groups, each zero-padded.
 func nidContentEqual(configured, fromAPI string) bool {
 	c, a := strings.Fields(configured), strings.Fields(fromAPI)
-	if len(c) != 2 || len(a) != 2 || c[0] != a[0] {
-		return false
+	switch {
+	case len(c) == 2 && len(a) == 2 && c[0] == a[0]:
+		return strings.EqualFold(canonicalNodeID(c[1]), canonicalNodeID(a[1]))
+	case len(c) == 1 && len(a) == 1:
+		// Older servers return the bare node id with the preference in priority
+		return strings.EqualFold(canonicalNodeID(c[0]), canonicalNodeID(a[0]))
 	}
-	return strings.EqualFold(canonicalNodeID(c[1]), canonicalNodeID(a[1]))
+	return false
 }
 
+var nodeIDGroups = regexp.MustCompile(`^[0-9a-fA-F]{1,4}(:[0-9a-fA-F]{1,4}){3}$`)
+var nodeIDBare = regexp.MustCompile(`^[0-9a-fA-F]{16}$`)
+
+// canonicalNodeID pads a well-formed node id to the server's form; anything
+// else is returned unchanged so malformed values still compare as drift.
 func canonicalNodeID(id string) string {
-	groups := strings.Split(id, ":")
-	if len(groups) == 1 && len(id) == 16 {
+	var groups []string
+	switch {
+	case nodeIDGroups.MatchString(id):
+		groups = strings.Split(id, ":")
+	case nodeIDBare.MatchString(id):
 		groups = []string{id[0:4], id[4:8], id[8:12], id[12:16]}
+	default:
+		return id
 	}
 	for i, g := range groups {
-		if len(g) < 4 {
-			groups[i] = strings.Repeat("0", 4-len(g)) + g
-		}
+		groups[i] = strings.Repeat("0", 4-len(g)) + g
 	}
 	return strings.Join(groups, ":")
 }
