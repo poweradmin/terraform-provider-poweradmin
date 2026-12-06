@@ -444,9 +444,14 @@ func (m *RecordResourceModel) applyRecord(record *Record, zoneName string) {
 	m.ZoneID = types.Int64Value(int64(record.ZoneID))
 	m.Name = types.StringValue(normalizeRecordName(m.Name.ValueString(), record.Name, zoneName))
 	m.Type = types.StringValue(normalizeTypeCase(m.Type.ValueString(), record.Type))
-	m.Content = types.StringValue(normalizeRecordContent(m.Content.ValueString(), record.Content, record.Type))
-	m.TTL = types.Int64Value(int64(record.TTL))
-	m.Priority = types.Int64Value(int64(record.Priority))
+	if preferenceInContentEqual(m.Content.ValueString(), m.Priority.ValueInt64(), record.Content, int64(record.Priority), record.Type) {
+		// Older configs keep the preference in priority; the server now folds it into content
+		m.TTL = types.Int64Value(int64(record.TTL))
+	} else {
+		m.Content = types.StringValue(normalizeRecordContent(m.Content.ValueString(), record.Content, record.Type))
+		m.TTL = types.Int64Value(int64(record.TTL))
+		m.Priority = types.Int64Value(int64(record.Priority))
+	}
 	m.Disabled = types.BoolValue(record.Disabled)
 	if m.CreatePTR.IsNull() {
 		m.CreatePTR = types.BoolValue(false)

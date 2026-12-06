@@ -279,3 +279,37 @@ func TestApplyRecordKeepsEquivalentTarget(t *testing.T) {
 		t.Errorf("applyRecord priority = %d, want 10", got)
 	}
 }
+
+func TestApplyRecordKeepsAPreferenceConfiguredInPriority(t *testing.T) {
+	m := RecordResourceModel{Name: types.StringValue("@"), Type: types.StringValue("KX"), Content: types.StringValue("kx.example.com."), Priority: types.Int64Value(10)}
+	m.applyRecord(&Record{ID: "1", ZoneID: 1, Name: "@", Type: "KX", Content: "10 kx.example.com", TTL: 3600}, "example.com")
+	if got := m.Content.ValueString(); got != "kx.example.com." {
+		t.Errorf("applyRecord content = %q, want configured bare host", got)
+	}
+	if got := m.Priority.ValueInt64(); got != 10 {
+		t.Errorf("applyRecord priority = %d, want configured 10", got)
+	}
+}
+
+func TestPreferenceInContentEqual(t *testing.T) {
+	tests := []struct {
+		name, configured, fromAPI, recordType string
+		configuredPrio, apiPrio               int64
+		want                                  bool
+	}{
+		{"kx folded", "kx.example.com", "10 kx.example.com", "KX", 10, 0, true},
+		{"afsdb folded", "afs.example.com.", "1 afs.example.com", "AFSDB", 1, 0, true},
+		{"other preference is drift", "kx.example.com", "20 kx.example.com", "KX", 10, 0, false},
+		{"other host is drift", "kx.example.com", "10 kx2.example.com", "KX", 10, 0, false},
+		{"api still splits priority", "kx.example.com", "kx.example.com", "KX", 10, 10, false},
+		{"content form not folded twice", "10 kx.example.com", "10 kx.example.com", "KX", 0, 0, false},
+		{"mx untouched", "mail.example.com", "10 mail.example.com", "MX", 10, 0, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := preferenceInContentEqual(tt.configured, tt.configuredPrio, tt.fromAPI, tt.apiPrio, tt.recordType); got != tt.want {
+				t.Errorf("preferenceInContentEqual = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
