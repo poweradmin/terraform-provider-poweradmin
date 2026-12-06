@@ -5,6 +5,7 @@ package provider
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -56,6 +57,21 @@ func normalizeRecordContent(configured, fromAPI, recordType string) string {
 		return configured
 	}
 	return fromAPI
+}
+
+// preferenceInContentEqual reports whether a configured bare host with its
+// preference in priority is the "<pref> <host>" content, priority 0, that
+// Poweradmin 4.6.0+ (and 4.x patch releases) returns for AFSDB, KX and NID.
+func preferenceInContentEqual(configured string, configuredPrio int64, fromAPI string, apiPrio int64, recordType string) bool {
+	switch strings.ToUpper(recordType) {
+	case "AFSDB", "KX", "NID":
+	default:
+		return false
+	}
+	if apiPrio != 0 || len(strings.Fields(configured)) != 1 {
+		return false
+	}
+	return recordContentEqual(strconv.FormatInt(configuredPrio, 10)+" "+strings.TrimSpace(configured), fromAPI, recordType)
 }
 
 // recordContentEqual reports whether configured content is the same value the

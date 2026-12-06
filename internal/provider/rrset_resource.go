@@ -351,11 +351,13 @@ func normalizeRRSetRecords(configured []RRSetRecordModel, fromAPI []RRSetRecord,
 	copy(remaining, configured)
 	records := make([]RRSetRecordModel, len(fromAPI))
 	for i, rec := range fromAPI {
-		content := rec.Content
+		content, priority := rec.Content, rec.Priority
 		for j, c := range remaining {
 			cc := c.Content.ValueString()
-			if (cc == rec.Content || recordContentEqual(cc, rec.Content, recordType)) && c.Priority.ValueInt64() == rec.Priority && c.Disabled.ValueBool() == rec.Disabled {
-				content = cc
+			sameRecord := (cc == rec.Content || recordContentEqual(cc, rec.Content, recordType)) && c.Priority.ValueInt64() == rec.Priority
+			folded := preferenceInContentEqual(cc, c.Priority.ValueInt64(), rec.Content, rec.Priority, recordType)
+			if (sameRecord || folded) && c.Disabled.ValueBool() == rec.Disabled {
+				content, priority = cc, c.Priority.ValueInt64()
 				remaining = append(remaining[:j], remaining[j+1:]...)
 				break
 			}
@@ -363,7 +365,7 @@ func normalizeRRSetRecords(configured []RRSetRecordModel, fromAPI []RRSetRecord,
 		records[i] = RRSetRecordModel{
 			Content:  types.StringValue(content),
 			Disabled: types.BoolValue(rec.Disabled),
-			Priority: types.Int64Value(rec.Priority),
+			Priority: types.Int64Value(priority),
 		}
 	}
 	return records

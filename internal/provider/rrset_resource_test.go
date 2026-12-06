@@ -191,3 +191,14 @@ resource "poweradmin_rrset" "test" {
 }
 `, zoneName, name, recordType, ttl, content)
 }
+
+func TestNormalizeRRSetRecords_PreferenceConfiguredInPriority(t *testing.T) {
+	configured := []RRSetRecordModel{
+		{Content: types.StringValue("kx.example.com."), Disabled: types.BoolValue(false), Priority: types.Int64Value(10)},
+	}
+	fromAPI := []RRSetRecord{{Content: "10 kx.example.com", Disabled: false, Priority: 0}}
+	got := normalizeRRSetRecords(configured, fromAPI, "KX")
+	if got[0].Content.ValueString() != "kx.example.com." || got[0].Priority.ValueInt64() != 10 {
+		t.Errorf("got %q priority %d, want configured bare host and priority 10", got[0].Content.ValueString(), got[0].Priority.ValueInt64())
+	}
+}
