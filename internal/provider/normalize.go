@@ -100,6 +100,8 @@ func recordContentEqual(configured, fromAPI, recordType string) bool {
 	switch t {
 	case "CNAME", "NS", "PTR", "DNAME", "ALIAS", "MR":
 		return dnsNamesEqual(configured, fromAPI)
+	case "NID":
+		return nidContentEqual(configured, fromAPI)
 	case "MX", "KX", "AFSDB", "SRV", "NAPTR", "RP", "MINFO", "HTTPS", "SVCB", "LP":
 	default:
 		return false
@@ -118,6 +120,29 @@ func recordContentEqual(configured, fromAPI, recordType string) bool {
 		}
 	}
 	return true
+}
+
+// nidContentEqual compares NID "<pref> <node id>" content with the node id in
+// the server's form (NIDRecordValidator): four colon groups, each zero-padded.
+func nidContentEqual(configured, fromAPI string) bool {
+	c, a := strings.Fields(configured), strings.Fields(fromAPI)
+	if len(c) != 2 || len(a) != 2 || c[0] != a[0] {
+		return false
+	}
+	return strings.EqualFold(canonicalNodeID(c[1]), canonicalNodeID(a[1]))
+}
+
+func canonicalNodeID(id string) string {
+	groups := strings.Split(id, ":")
+	if len(groups) == 1 && len(id) == 16 {
+		groups = []string{id[0:4], id[4:8], id[8:12], id[12:16]}
+	}
+	for i, g := range groups {
+		if len(g) < 4 {
+			groups[i] = strings.Repeat("0", 4-len(g)) + g
+		}
+	}
+	return strings.Join(groups, ":")
 }
 
 // unquoteTXT trims TXT content and strips the quotes around a single string, the
