@@ -24,3 +24,22 @@ jobs:
           cache: true
       - name: Run govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      # tools/ is build tooling that is never shipped, so findings do not block.
+      # Its only file is behind a build tag, so scan the built tools instead:
+      # a source scan there does not load any dependencies.
+      - name: Scan build tooling (non-blocking)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        working-directory: tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools-bin"
+          go build -o "$RUNNER_TEMP/tools-bin/" \
+            github.com/hashicorp/copywrite \
+            github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs
+          status=0
+          for bin in "$RUNNER_TEMP"/tools-bin/*; do
+            echo "== $(basename "$bin")"
+            go run golang.org/x/vuln/cmd/govulncheck@latest -mode=binary -scan=module "$bin" || status=$?
+          done
+          exit "$status"
