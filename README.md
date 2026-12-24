@@ -20,7 +20,7 @@ Manage DNS zones, records, RRSets, users, groups, and zone templates in [Powerad
 
 | Provider Version | Poweradmin Version | Terraform | OpenTofu | Go (dev) |
 |---|---|---|---|---|
-| 0.10.x | 4.3.0+ as 0.9.x; importing a DNSSEC private key (`private_key_wo`) requires 4.6.0+ | >= 1.5 (1.11+ for `private_key_wo`) | >= 1.6 (1.11+ for `private_key_wo`) | >= 1.27.4 |
+| 0.10.x | 4.3.0+ as 0.9.x; importing a DNSSEC private key (`private_key_wo`) requires 4.6.0+ | >= 1.5 (1.11+ for `private_key_wo`) | >= 1.6 (1.11+ for `private_key_wo`) | >= 1.27.5 |
 | 0.9.x | 4.3.0+ as 0.8.x; sharing zone templates with groups requires 4.6.0+ | >= 1.5 | >= 1.6 | >= 1.27.4 |
 | 0.8.x | 4.3.0+ as 0.7.x | >= 1.5 | >= 1.6 | >= 1.27.3 |
 | 0.7.x | 4.3.0+ as 0.6.x; DNSSEC resources and data sources require 4.5.0+ with the PowerDNS API configured | >= 1.5 | >= 1.6 | >= 1.26.5 |
