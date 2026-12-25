@@ -40,7 +40,7 @@ terraform {
   required_providers {
     poweradmin = {
       source  = "poweradmin/poweradmin"
-      version = "~> 0.9"
+      version = "~> 0.10"
     }
   }
 }
